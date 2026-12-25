@@ -1,0 +1,1 @@
+Archivi di prova. I tre .rar vengono da libarchive (licenza BSD a 2 clausole); gli altri sono creati per Dogana e contengono finti programmi, non eseguibili.

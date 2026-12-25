@@ -1,0 +1,43 @@
+[package]
+name = "dogana"
+version = "1.0.0"
+edition = "2021"
+description = "Checks a downloaded file before you open it"
+license = "MIT"
+repository = "https://github.com/kingpinzero/Dogana"
+publish = false
+rust-version = "1.95"
+
+[features]
+# Solo per i test: permette di puntare a un finto VirusTotal con DOGANA_API
+prova = []
+
+[dependencies]
+eframe = { version = "0.31.1", default-features = false, features = ["glow", "x11", "accesskit"] }
+ureq = { version = "2.12", default-features = false, features = ["tls", "json", "gzip"] }
+serde_json = "1"
+sha2 = "0.10"
+sha1 = "0.10"
+md-5 = "0.10"
+crc32fast = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+sevenz-rust2 = { version = "0.30", default-features = false, features = ["bzip2", "ppmd", "deflate"] }
+rar-reader = "0.1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+rfd = "0.15"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_Globalization", "Win32_Security_WinTrust", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip"] }
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2

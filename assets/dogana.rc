@@ -1,0 +1,22 @@
+1 ICON "dogana.ico"
+1 24 "dogana.manifest"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041004B0"
+    BEGIN
+      VALUE "FileDescription", "Dogana - file checker"
+      VALUE "FileVersion", "1.0.0"
+      VALUE "ProductName", "Dogana"
+      VALUE "ProductVersion", "1.0.0"
+      VALUE "OriginalFilename", "dogana.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x410, 1200
+  END
+END
