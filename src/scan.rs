@@ -452,12 +452,15 @@ mod tests {
     fn travestimenti() {
         let r = run("Chrono Trigger.zip", &pe());
         assert_eq!(r.item.kind, Kind::Exe);
-        assert_eq!(r.findings, [Finding::Disguised { ext: "zip".into() }]);
+        // Su Windows si aggiunge l'esito della firma, che qui manca
+        let no_sign = |l: Local| l.findings.into_iter().filter(|f| *f != Finding::Unsigned).collect::<Vec<_>>();
+        assert_eq!(cfg!(windows), r.findings.contains(&Finding::Unsigned));
+        assert_eq!(no_sign(r), [Finding::Disguised { ext: "zip".into() }]);
         for n in ["gioco.zip.exe", "gioco.zip      .exe"] {
             assert!(run(n, &pe()).findings.contains(&Finding::DoubleExt { ext: "exe".into() }), "{n}");
         }
         assert!(run("foto\u{202E}gpj.exe", &pe()).findings.contains(&Finding::HiddenChars));
-        assert_eq!(run("setup.exe", &pe()).findings, [Finding::Program]);
+        assert_eq!(no_sign(run("setup.exe", &pe())), [Finding::Program]);
         assert_eq!(run("motore.bpl", &pe()).findings[0].level(), Level::Caution);
         for n in ["Sonic v1.2.zip", "libreria.v2.dll", "note.txt"] {
             assert!(double_ext(n).is_none(), "{n}");
