@@ -1,11 +1,11 @@
 name: Release
 
-# Push a tag such as v1.0.0: this tests, builds the exe from the public source, and publishes
-# a release with its SHA-256 and a signed proof of where it was built.
-# The tag must match `version` in Cargo.toml.
+# Started by hand: Actions > Release > Run workflow. It tests, builds the exe from the public
+# source, and prepares a draft release with its SHA-256 and a signed proof of where it was built.
+# Try that same exe on a real PC, then press "Publish release": that creates the tag.
+# The version is the one in Cargo.toml.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,11 +17,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-      - name: The tag matches Cargo.toml
+      - name: Read the version
         shell: pwsh
         run: |
           $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
-          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "Tag $($env:GITHUB_REF_NAME) does not match version $v" }
+          "TAG=v$v" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
       - name: Rust toolchain
         shell: bash
         run: rustup toolchain install stable --profile minimal && rustup default stable
@@ -46,5 +46,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Resta in bozza: si prova questo stesso exe su un PC vero, poi si pubblica con un clic
-        run: gh release create --draft $env:GITHUB_REF_NAME dist/Dogana.exe dist/Dogana.exe.sha256 dist/THIRD_PARTY_LICENSES.txt --title "Dogana $env:GITHUB_REF_NAME" --notes-file dist/notes.md
+        run: gh release create $env:TAG dist/Dogana.exe dist/Dogana.exe.sha256 dist/THIRD_PARTY_LICENSES.txt --draft --target $env:GITHUB_SHA --title "Dogana $env:TAG" --notes-file dist/notes.md
